@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pige aléatoire (métho de base) - André Cayer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+Pro:wght@300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --teal-primary: #4a9b9b;
+            --teal-dark: #2d7070;
+            --coral: #d9534f;
+            --orange: #e8a94b;
+            --blue-soft: #6b9ebe;
+            --green-deep: #3d6b4e;
+            --cream: #f5f5f0;
+            --text-dark: #2c3e50;
+        }
+
+        body {
+            min-height: 100vh;
+            background: url('./couverture1.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Source Sans Pro', sans-serif;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            font-weight: 300;
+            font-style: italic;
+            color: white;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .result-section {
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--teal-dark);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .result-display {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            color: var(--text-dark);
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-left: 4px solid var(--teal-primary);
+            margin-bottom: 25px;
+            word-break: break-word;
+        }
+
+        .result-display.empty {
+            color: #aaa;
+            font-style: italic;
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: 1rem;
+        }
+
+        .go-button {
+            width: 100%;
+            padding: 18px 40px;
+            font-size: 1.4rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--teal-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 155, 155, 0.4);
+        }
+
+        .go-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(74, 155, 155, 0.5);
+        }
+
+        .go-button:active {
+            transform: translateY(0);
+        }
+
+        .history-section {
+            margin-top: 10px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .history-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--teal-dark);
+        }
+
+        .clear-button {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-family: 'Source Sans Pro', sans-serif;
+            background: transparent;
+            color: var(--coral);
+            border: 1px solid var(--coral);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .clear-button:hover {
+            background: var(--coral);
+            color: white;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: var(--teal-primary);
+            border-radius: 3px;
+        }
+
+        .history-item {
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--orange);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .history-number {
+            background: var(--teal-primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .history-text {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: #aaa;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .status-indicators {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .status-item {
+            font-size: 0.8rem;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green-deep);
+        }
+
+        .status-dot.reset {
+            background: var(--orange);
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.5); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .go-button {
+                padding: 15px 30px;
+                font-size: 1.2rem;
+            }
+
+            .status-indicators {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                margin-top: 10px;
+            }
+
+            .card {
+                padding: 15px;
+                border-radius: 12px;
+            }
+
+            .result-display {
+                padding: 15px;
+                min-height: 70px;
+            }
+
+            .history-item {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+
+            .status-indicators {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pige aléatoire (métho de base)</h1>
+        <h2 class="subtitle">par André Cayer</h2>
+        
+        <div class="card result-section">
+            <div class="result-label">Résultat de la pige</div>
+            <div class="result-display empty" id="result">
+                Cliquez sur GO pour commencer
+            </div>
+            <button class="go-button" id="goButton">GO</button>
+            
+            <div class="status-indicators" id="statusIndicators">
+                <div class="status-item">
+                    <span class="status-dot" id="status1"></span>
+                    <span>Liste 1: <span id="remaining1">2</span>/2</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot" id="status2"></span>
+                    <span>Liste 2: <span id="remaining2">3</span>/3</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot" id="status3"></span>
+                    <span>Liste 3: <span id="remaining3">3</span>/3</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot" id="status4"></span>
+                    <span>Liste 4: <span id="remaining4">4</span>/4</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card history-section">
+            <div class="history-header">
+                <div class="history-title">Historique</div>
+                <button class="clear-button" id="clearButton">Effacer</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="empty-history">Aucune pige effectuée</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Listes originales (source unique)
+        const originalLists = {
+            list1: ['Diat/Mod', 'Chrom.'],
+            list2: ['T+', 'T++', 'T+++'],
+            list3: ['Seq1', 'Seq2', 'Seq3'],
+            list4: ['D1', 'D1', 'D1', 'D2-3']
+        };
+
+        // Listes disponibles (objets non encore utilisés)
+        let availableLists = {
+            list1: [...originalLists.list1],
+            list2: [...originalLists.list2],
+            list3: [...originalLists.list3],
+            list4: [...originalLists.list4]
+        };
+
+        // Historique des piges
+        let history = [];
+        let pigeCount = 0;
+
+        // Fonction pour piger aléatoirement un élément d'une liste
+        function pickRandom(listKey) {
+            const list = availableLists[listKey];
+            const statusDot = document.getElementById('status' + listKey.charAt(4));
+            
+            // Si la liste est vide, la réinitialiser
+            if (list.length === 0) {
+                availableLists[listKey] = [...originalLists[listKey]];
+                statusDot.classList.add('reset');
+                setTimeout(() => statusDot.classList.remove('reset'), 500);
+            }
+            
+            // Piger un élément aléatoire
+            const randomIndex = Math.floor(Math.random() * availableLists[listKey].length);
+            const picked = availableLists[listKey][randomIndex];
+            
+            // Retirer l'élément de la liste disponible
+            availableLists[listKey].splice(randomIndex, 1);
+            
+            return picked;
+        }
+
+        // Fonction pour mettre à jour l'affichage des status
+        function updateStatus() {
+            for (let i = 1; i <= 4; i++) {
+                const remaining = availableLists['list' + i].length;
+                const total = originalLists['list' + i].length;
+                document.getElementById('remaining' + i).textContent = remaining;
+            }
+        }
+
+        // Fonction principale de pige
+        function doPige() {
+            pigeCount++;
+            
+            const pick1 = pickRandom('list1');
+            const pick2 = pickRandom('list2');
+            const pick3 = pickRandom('list3');
+            const pick4 = pickRandom('list4');
+            
+            const result = `1-${pick1}. 2-${pick2}. 3-${pick3}. 4-${pick4}.`;
+            
+            // Afficher le résultat
+            const resultDisplay = document.getElementById('result');
+            resultDisplay.textContent = result;
+            resultDisplay.classList.remove('empty');
+            
+            // Ajouter à l'historique
+            history.unshift({ number: pigeCount, result: result });
+            updateHistory();
+            updateStatus();
+        }
+
+        // Fonction pour mettre à jour l'affichage de l'historique
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="empty-history">Aucune pige effectuée</div>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <span class="history-number">${item.number}</span>
+                    <span class="history-text">${item.result}</span>
+                </div>
+            `).join('');
+        }
+
+        // Fonction pour effacer l'historique
+        function clearHistory() {
+            history = [];
+            pigeCount = 0;
+            availableLists = {
+                list1: [...originalLists.list1],
+                list2: [...originalLists.list2],
+                list3: [...originalLists.list3],
+                list4: [...originalLists.list4]
+            };
+            
+            const resultDisplay = document.getElementById('result');
+            resultDisplay.textContent = 'Cliquez sur GO pour commencer';
+            resultDisplay.classList.add('empty');
+            
+            updateHistory();
+            updateStatus();
+        }
+
+        // Event listeners
+        document.getElementById('goButton').addEventListener('click', doPige);
+        document.getElementById('clearButton').addEventListener('click', clearHistory);
+    </script>
+</body>
+</html>
+
